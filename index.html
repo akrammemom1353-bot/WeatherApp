@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Weather App</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --bg: #0f172a;
+    --card: rgba(255,255,255,0.15);
+    --text: #ffffff;
+    --btn: #38bdf8;
+}
+
+.light {
+    --bg: #f8fafc;
+    --card: rgba(255,255,255,0.9);
+    --text: #0f172a;
+    --btn: #0ea5e9;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    color: var(--text);
+    transition: background 1s ease;
+}
+
+/* Navbar */
+nav {
+    width: 100%;
+    background: var(--card);
+    padding: 14px 20px;
+    font-size: 22px;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+}
+
+nav button {
+    background: var(--btn);
+    border: none;
+    padding: 6px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+}
+
+/* App container */
+.app {
+    width: 100%;
+    max-width: 420px;
+    margin: 20px auto;
+    padding: 0 15px;
+    flex: 1;
+}
+
+/* Search box */
+.search-box input {
+    width: 100%;
+    padding: 14px;
+    border-radius: 14px;
+    border: none;
+    outline: none;
+    font-size: 16px;
+}
+
+.search-box button {
+    width: 100%;
+    margin-top: 12px;
+    padding: 14px;
+    border-radius: 14px;
+    border: none;
+    background: var(--btn);
+    font-size: 18px;
+    cursor: pointer;
+}
+
+/* Weather Card */
+.weather-card {
+    margin-top: 25px;
+    background: var(--card);
+    border-radius: 28px;
+    padding: 25px;
+    backdrop-filter: blur(15px);
+    display: none;
+}
+
+.top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.top img {
+    width: 90px;
+}
+
+.temp {
+    font-size: 56px;
+    font-weight: 700;
+}
+
+.city {
+    font-size: 20px;
+    margin-top: 5px;
+}
+
+.condition {
+    opacity: 0.8;
+    margin-top: 5px;
+}
+
+.stats {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 25px;
+}
+
+.stat {
+    width: 48%;
+    background: rgba(0,0,0,0.25);
+    padding: 15px;
+    border-radius: 18px;
+    text-align: center;
+    font-size: 14px;
+}
+
+/* Footer */
+footer {
+    width: 100%;
+    text-align: center;
+    padding: 12px 0;
+    font-size: 14px;
+    background: var(--card);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 -4px 12px rgba(0,0,0,0.4);
+}
+</style>
+</head>
+
+<body>
+
+<!-- Navbar -->
+<nav>
+    🌤 WeatherApp
+    <button onclick="toggleMode()">🌙 / ☀️</button>
+</nav>
+
+<!-- App -->
+<div class="app">
+
+    <div class="search-box">
+        <input type="text" id="city" placeholder="Enter city name">
+        <button onclick="getWeather()">Search</button>
+        <button onclick="getCurrentLocation()" style="margin-top:10px;">📍 Use Current Location</button>
+    </div>
+
+    <div class="weather-card" id="weather">
+        <div class="top">
+            <div>
+                <div class="temp" id="temp"></div>
+                <div class="city" id="cityName"></div>
+                <div class="condition" id="condition"></div>
+            </div>
+            <img id="icon">
+        </div>
+
+        <div class="stats">
+            <div class="stat">
+                💧 Humidity <br>
+                <span id="humidity"></span>
+            </div>
+            <div class="stat">
+                🌬 Wind <br>
+                <span id="wind"></span>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Footer -->
+<footer>
+    &copy; 2026 WeatherApp. All Rights Reserved.
+</footer>
+
+<script>
+const API_KEY = "e581f7066c054eb2a8a151825261001";
+
+// Dark / Light toggle
+function toggleMode() {
+    document.body.classList.toggle("light");
+}
+
+// Search by city
+function getWeather(cityName = null) {
+    const city = cityName || document.getElementById("city").value;
+    if(city === "") { alert("Enter city name"); return; }
+
+    fetch(`https://api.weatherapi.com/v1/current.json?key=${API_KEY}&q=${city}`)
+    .then(res => res.json())
+    .then(data => {
+        if(data.error) { alert(data.error.message); return; }
+
+        document.getElementById("weather").style.display = "block";
+
+        document.getElementById("temp").innerHTML = data.current.temp_c + "°C";
+        document.getElementById("cityName").innerHTML = data.location.name + ", " + data.location.country;
+        document.getElementById("condition").innerHTML = data.current.condition.text;
+        document.getElementById("humidity").innerHTML = data.current.humidity + "%";
+        document.getElementById("wind").innerHTML = data.current.wind_kph + " km/h";
+        document.getElementById("icon").src = "https:" + data.current.condition.icon;
+
+        // Dynamic background by weather
+        const text = data.current.condition.text.toLowerCase();
+        if(text.includes("sun") || text.includes("clear"))
+            document.body.style.background = "linear-gradient(to bottom,#fde047,#f59e0b)";
+        else if(text.includes("cloud"))
+            document.body.style.background = "linear-gradient(to bottom,#94a3b8,#334155)";
+        else if(text.includes("rain") || text.includes("drizzle"))
+            document.body.style.background = "linear-gradient(to bottom,#60a5fa,#1e3a8a)";
+        else if(text.includes("snow"))
+            document.body.style.background = "linear-gradient(to bottom,#e0f2fe,#7dd3fc)";
+        else
+            document.body.style.background = "linear-gradient(to bottom,#0f172a,#1e293b)";
+    })
+    .catch(() => { alert("Unable to fetch weather data"); });
+}
+
+// Use current location
+function getCurrentLocation() {
+    if(navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(position => {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+            fetch(`https://api.weatherapi.com/v1/current.json?key=${API_KEY}&q=${lat},${lon}`)
+            .then(res => res.json())
+            .then(data => getWeather(data.location.name));
+        }, () => {
+            alert("Unable to get location");
+        });
+    } else {
+        alert("Geolocation not supported by browser");
+    }
+}
+</script>
+
+</body>
+</html>
