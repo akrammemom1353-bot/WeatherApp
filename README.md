@@ -1,6 +1,6 @@
 # 🌤 Weather App
 
-**Advanced Weather App** designed for web and mobile browsers with a modern, clean interface.
+WeatherApp Pro is a responsive weather application built with HTML, CSS, and JavaScript. It uses WeatherAPI to show live conditions, hourly updates, and a five-day forecast for any city. Users can check air quality, UV index, humidity, wind, sunrise, and sunset in one dashboard. It features temperature charts, animated weather backgrounds, dark and light themes, Celsius and Fahrenheit units, current location support, recent searches, city suggestions, weather alerts, and daily tips.
 
 ---
 
